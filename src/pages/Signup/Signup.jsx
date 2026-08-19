@@ -24,6 +24,11 @@ function Signup() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  // ==========================================
+  // INPUT CHANGE
+  // ==========================================
 
   const handleChange = (e) => {
     setFormData({
@@ -34,11 +39,27 @@ function Signup() {
     setError("");
   };
 
+  // ==========================================
+  // SIGNUP
+  // ==========================================
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.email || !formData.password) {
+    setError("");
+
+    // Validation
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.password
+    ) {
       setError("Please fill in all fields.");
+      return;
+    }
+
+    if (formData.name.trim().length < 2) {
+      setError("Please enter your full name.");
       return;
     }
 
@@ -47,19 +68,51 @@ function Signup() {
       return;
     }
 
-    // Temporary frontend authentication
+    setLoading(true);
+
+    // ==========================================
+    // SAVE USER
+    // ==========================================
+
+    const user = {
+      name: formData.name.trim(),
+      email: formData.email.trim().toLowerCase(),
+    };
+
+    // Navbar will read this
     localStorage.setItem(
-      "propertyUser",
-      JSON.stringify(formData)
+      "rentoraUser",
+      JSON.stringify(user)
     );
 
-    navigate("/");
+    // Save account information
+    localStorage.setItem(
+      "rentoraAccount",
+      JSON.stringify({
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+      })
+    );
+
+    // Simple frontend auth token
+    localStorage.setItem(
+      "rentoraToken",
+      "rentora-authenticated"
+    );
+
+    // Go home
+    setTimeout(() => {
+      navigate("/");
+    }, 500);
   };
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#070506] px-5 py-28 text-white">
 
-      {/* Background Glow */}
+      {/* ==========================================
+          BACKGROUND
+      ========================================== */}
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
 
@@ -91,16 +144,32 @@ function Signup() {
 
       </div>
 
+      {/* ==========================================
+          MAIN CONTAINER
+      ========================================== */}
+
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
 
-        {/* LEFT SIDE */}
+        {/* ==========================================
+            LEFT SIDE
+        ========================================== */}
 
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7 }}
+          initial={{
+            opacity: 0,
+            x: -30,
+          }}
+          animate={{
+            opacity: 1,
+            x: 0,
+          }}
+          transition={{
+            duration: 0.7,
+          }}
           className="hidden lg:block"
         >
+
+          {/* Logo */}
 
           <div className="mb-6 flex items-center gap-3">
 
@@ -114,14 +183,18 @@ function Signup() {
             </div>
 
             <span className="text-sm font-medium tracking-wide">
-              Stayora
+              Rentora
             </span>
 
           </div>
 
+          {/* Label */}
+
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#C34A68]">
             Premium Property Rental
           </p>
+
+          {/* Heading */}
 
           <h1 className="max-w-xl text-5xl font-semibold leading-[1.05] tracking-[-0.045em] xl:text-6xl">
 
@@ -135,11 +208,15 @@ function Signup() {
 
           </h1>
 
+          {/* Description */}
+
           <p className="mt-7 max-w-lg text-sm leading-7 text-white/40">
             Create your account and discover beautifully
             curated homes, luxury apartments and unforgettable
             spaces around the world.
           </p>
+
+          {/* Benefits */}
 
           <div className="mt-8 space-y-4">
 
@@ -169,11 +246,19 @@ function Signup() {
 
         </motion.div>
 
-        {/* SIGNUP CARD */}
+        {/* ==========================================
+            SIGNUP CARD
+        ========================================== */}
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{
+            opacity: 0,
+            y: 30,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
           transition={{
             duration: 0.7,
             ease: [0.16, 1, 0.3, 1],
@@ -183,7 +268,9 @@ function Signup() {
 
           <div className="rounded-[32px] border border-white/[0.08] bg-white/[0.035] p-7 shadow-[0_30px_100px_rgba(0,0,0,.5)] backdrop-blur-2xl sm:p-9">
 
-            {/* Header */}
+            {/* ======================================
+                HEADER
+            ====================================== */}
 
             <div className="mb-8">
 
@@ -206,22 +293,38 @@ function Signup() {
 
             </div>
 
-            {/* Error */}
+            {/* ======================================
+                ERROR
+            ====================================== */}
 
             {error && (
-              <div className="mb-5 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-xs text-red-300">
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: -5,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                className="mb-5 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-xs text-red-300"
+              >
                 {error}
-              </div>
+              </motion.div>
             )}
 
-            {/* Form */}
+            {/* ======================================
+                FORM
+            ====================================== */}
 
             <form
               onSubmit={handleSubmit}
               className="space-y-5"
             >
 
-              {/* Name */}
+              {/* ====================================
+                  NAME
+              ==================================== */}
 
               <div>
 
@@ -242,14 +345,18 @@ function Signup() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="John Doe"
-                    className="w-full rounded-2xl border border-white/10 bg-black/20 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#A72A47]/50 focus:bg-[#73152E]/5"
+                    autoComplete="name"
+                    disabled={loading}
+                    className="w-full rounded-2xl border border-white/10 bg-black/20 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#A72A47]/50 focus:bg-[#73152E]/5 disabled:cursor-not-allowed disabled:opacity-50"
                   />
 
                 </div>
 
               </div>
 
-              {/* Email */}
+              {/* ====================================
+                  EMAIL
+              ==================================== */}
 
               <div>
 
@@ -270,14 +377,18 @@ function Signup() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="you@example.com"
-                    className="w-full rounded-2xl border border-white/10 bg-black/20 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#A72A47]/50 focus:bg-[#73152E]/5"
+                    autoComplete="email"
+                    disabled={loading}
+                    className="w-full rounded-2xl border border-white/10 bg-black/20 py-3.5 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#A72A47]/50 focus:bg-[#73152E]/5 disabled:cursor-not-allowed disabled:opacity-50"
                   />
 
                 </div>
 
               </div>
 
-              {/* Password */}
+              {/* ====================================
+                  PASSWORD
+              ==================================== */}
 
               <div>
 
@@ -293,12 +404,18 @@ function Signup() {
                   />
 
                   <input
-                    type={showPassword ? "text" : "password"}
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
                     placeholder="Minimum 6 characters"
-                    className="w-full rounded-2xl border border-white/10 bg-black/20 py-3.5 pl-11 pr-12 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#A72A47]/50 focus:bg-[#73152E]/5"
+                    autoComplete="new-password"
+                    disabled={loading}
+                    className="w-full rounded-2xl border border-white/10 bg-black/20 py-3.5 pl-11 pr-12 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#A72A47]/50 focus:bg-[#73152E]/5 disabled:cursor-not-allowed disabled:opacity-50"
                   />
 
                   <button
@@ -306,40 +423,66 @@ function Signup() {
                     onClick={() =>
                       setShowPassword(!showPassword)
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/25 transition hover:text-white/70"
+                    disabled={loading}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/25 transition hover:text-white/70 disabled:cursor-not-allowed"
                   >
+
                     {showPassword ? (
                       <EyeOff size={16} />
                     ) : (
                       <Eye size={16} />
                     )}
+
                   </button>
 
                 </div>
 
               </div>
 
-              {/* Submit */}
+              {/* ====================================
+                  SUBMIT BUTTON
+              ==================================== */}
 
               <motion.button
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={
+                  !loading
+                    ? { y: -2 }
+                    : {}
+                }
+                whileTap={
+                  !loading
+                    ? { scale: 0.98 }
+                    : {}
+                }
                 type="submit"
-                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#A83252] to-[#64182E] py-4 text-sm font-semibold shadow-[0_15px_40px_rgba(130,30,60,.25)] transition hover:shadow-[0_18px_50px_rgba(168,50,82,.35)]"
+                disabled={loading}
+                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#A83252] to-[#64182E] py-4 text-sm font-semibold shadow-[0_15px_40px_rgba(130,30,60,.25)] transition hover:shadow-[0_18px_50px_rgba(168,50,82,.35)] disabled:cursor-not-allowed disabled:opacity-70"
               >
 
-                Create account
+                {loading ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
 
-                <ArrowRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
+                    Creating account...
+                  </>
+                ) : (
+                  <>
+                    Create account
+
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                  </>
+                )}
 
               </motion.button>
 
             </form>
 
-            {/* Login */}
+            {/* ======================================
+                LOGIN LINK
+            ====================================== */}
 
             <p className="mt-7 text-center text-sm text-white/35">
 

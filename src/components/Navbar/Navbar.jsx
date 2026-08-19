@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import {
   Menu,
@@ -7,7 +7,10 @@ import {
   Globe2,
   UserRound,
   Home,
+  LogOut,
+  User,
 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 const navItems = [
   { name: "Home", href: "/" },
@@ -83,7 +86,55 @@ function MagneticButton({ children, href, primary = false }) {
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Cursor-follow glow
+  // ================================
+  // USER AUTH STATE
+  // ================================
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const loadUser = () => {
+      const savedUser = localStorage.getItem("rentoraUser");
+
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch (error) {
+          console.error("Invalid user data:", error);
+          localStorage.removeItem("rentoraUser");
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+    };
+
+    loadUser();
+
+    // Listen for login/signup/logout changes
+    window.addEventListener("storage", loadUser);
+
+    return () => {
+      window.removeEventListener("storage", loadUser);
+    };
+  }, []);
+
+  // ================================
+  // LOGOUT
+  // ================================
+  const handleLogout = () => {
+    localStorage.removeItem("rentoraUser");
+    localStorage.removeItem("rentoraToken");
+
+    setUser(null);
+    setMenuOpen(false);
+
+    navigate("/");
+  };
+
+  // ================================
+  // CURSOR GLOW
+  // ================================
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -100,6 +151,21 @@ function Navbar() {
   const handleNavbarMouseMove = (e) => {
     mouseX.set(e.clientX);
     mouseY.set(e.clientY);
+  };
+
+  // ================================
+  // USER NAME
+  // ================================
+  const getUserName = () => {
+    if (!user) return "";
+
+    return (
+      user.name ||
+      user.fullName ||
+      user.username ||
+      user.email?.split("@")[0] ||
+      "User"
+    );
   };
 
   return (
@@ -127,7 +193,8 @@ function Navbar() {
             onMouseMove={handleNavbarMouseMove}
             className="group relative overflow-hidden rounded-[24px] border border-[#8F2941]/25 bg-[#090708]/70 shadow-[0_25px_90px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
           >
-            {/* CURSOR FOLLOWING GLOW */}
+
+            {/* CURSOR GLOW */}
             <motion.div
               style={{
                 left: smoothX,
@@ -136,10 +203,10 @@ function Navbar() {
               className="pointer-events-none absolute h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#B52D4D]/10 blur-[70px]"
             />
 
-            {/* TOP RED LINE */}
+            {/* TOP LINE */}
             <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C43A59]/80 to-transparent" />
 
-            {/* ANIMATED AMBIENT GLOW */}
+            {/* AMBIENT GLOW */}
             <motion.div
               animate={{
                 opacity: [0.15, 0.35, 0.15],
@@ -184,22 +251,15 @@ function Navbar() {
             <div className="relative flex h-[76px] items-center justify-between px-5 sm:px-7">
 
               {/* LOGO */}
-              <motion.a
-                href="/"
-                whileHover={{
-                  scale: 1.03,
-                }}
-                whileTap={{
-                  scale: 0.95,
-                }}
+              <Link
+                to="/"
                 className="group/logo flex items-center gap-3"
               >
                 <motion.div
                   whileHover={{
                     rotate: -6,
                     scale: 1.08,
-                    boxShadow:
-                      "0 0 40px rgba(181,45,77,0.45)",
+                    boxShadow: "0 0 40px rgba(181,45,77,0.45)",
                   }}
                   transition={{
                     type: "spring",
@@ -236,15 +296,14 @@ function Navbar() {
                     Premium Living
                   </p>
                 </div>
-              </motion.a>
+              </Link>
 
               {/* DESKTOP NAV */}
               <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/[0.07] bg-black/25 p-1 md:flex">
 
                 {navItems.map((item, index) => (
-                  <motion.a
+                  <motion.div
                     key={item.name}
-                    href={item.href}
                     initial={{
                       opacity: 0,
                       y: -12,
@@ -257,20 +316,20 @@ function Navbar() {
                       delay: 0.2 + index * 0.08,
                       duration: 0.5,
                     }}
-                    whileHover={{
-                      y: -2,
-                    }}
-                    className="group/nav relative rounded-full px-5 py-2.5 text-[13px] font-medium text-white/50 transition-all duration-300 hover:bg-[#8F203B]/10 hover:text-white"
                   >
-                    {item.name}
+                    <Link
+                      to={item.href}
+                      className="group/nav relative block rounded-full px-5 py-2.5 text-[13px] font-medium text-white/50 transition-all duration-300 hover:bg-[#8F203B]/10 hover:text-white"
+                    >
+                      {item.name}
 
-                    {/* HOVER PILL */}
-                    <span className="absolute inset-0 -z-10 rounded-full bg-[#B52D4D]/0 blur-md transition-all duration-300 group-hover/nav:bg-[#B52D4D]/10" />
+                      <span className="absolute inset-0 -z-10 rounded-full bg-[#B52D4D]/0 blur-md transition-all duration-300 group-hover/nav:bg-[#B52D4D]/10" />
 
-                    {/* UNDERLINE */}
-                    <span className="absolute bottom-1 left-1/2 h-[2px] w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#7C1730] via-[#C43A59] to-[#E05A75] shadow-[0_0_14px_rgba(224,90,117,0.8)] transition-all duration-300 group-hover/nav:w-7" />
-                  </motion.a>
+                      <span className="absolute bottom-1 left-1/2 h-[2px] w-0 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#7C1730] via-[#C43A59] to-[#E05A75] shadow-[0_0_14px_rgba(224,90,117,0.8)] transition-all duration-300 group-hover/nav:w-7" />
+                    </Link>
+                  </motion.div>
                 ))}
+
               </div>
 
               {/* RIGHT SIDE */}
@@ -290,31 +349,75 @@ function Navbar() {
                   <Globe2 size={17} strokeWidth={1.7} />
                 </motion.button>
 
-                {/* LOGIN */}
-                <MagneticButton href="/login">
-                  <span className="flex items-center gap-2">
-                    <UserRound size={15} />
-                    Login
-                  </span>
-                </MagneticButton>
+                {/* ================================
+                    LOGGED IN USER
+                ================================= */}
+                {user ? (
+                  <div className="relative flex items-center gap-2">
 
-                {/* LIST PROPERTY */}
-                <MagneticButton
-                  href="/create-listing"
-                  primary
-                >
-                  <span className="flex items-center gap-2">
-                    List Property
+                    {/* PROFILE */}
+                    <Link
+                      to="/profile"
+                      className="group flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2 transition hover:border-[#A72A47]/40 hover:bg-[#8F2039]/10"
+                    >
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#A83252] to-[#4A0D1C]">
+                        <User size={15} />
+                      </div>
 
-                    <ArrowUpRight
-                      size={15}
-                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </span>
-                </MagneticButton>
+                      <div className="hidden lg:block">
+                        <p className="max-w-[110px] truncate text-xs font-medium text-white">
+                          {getUserName()}
+                        </p>
+
+                        <p className="text-[9px] text-white/35">
+                          Welcome back
+                        </p>
+                      </div>
+                    </Link>
+
+                    {/* LOGOUT */}
+                    <motion.button
+                      type="button"
+                      onClick={handleLogout}
+                      whileHover={{
+                        scale: 1.05,
+                      }}
+                      whileTap={{
+                        scale: 0.95,
+                      }}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.035] text-white/45 transition hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-300"
+                      title="Logout"
+                    >
+                      <LogOut size={16} />
+                    </motion.button>
+
+                  </div>
+                ) : (
+                  <>
+                    {/* LOGIN */}
+                    <MagneticButton href="/login">
+                      <span className="flex items-center gap-2">
+                        <UserRound size={15} />
+                        Login
+                      </span>
+                    </MagneticButton>
+
+                    {/* SIGNUP */}
+                    <MagneticButton
+                      href="/signup"
+                      primary
+                    >
+                      <span className="flex items-center gap-2">
+                        Sign Up
+                        <ArrowUpRight size={15} />
+                      </span>
+                    </MagneticButton>
+                  </>
+                )}
+
               </div>
 
-              {/* MOBILE */}
+              {/* MOBILE MENU BUTTON */}
               <motion.button
                 whileTap={{
                   scale: 0.88,
@@ -362,6 +465,7 @@ function Navbar() {
                   )}
                 </AnimatePresence>
               </motion.button>
+
             </div>
 
             {/* MOBILE MENU */}
@@ -388,49 +492,77 @@ function Navbar() {
                 >
                   <div className="space-y-1 p-3">
 
-                    {navItems.map((item, index) => (
-                      <motion.a
+                    {navItems.map((item) => (
+                      <Link
                         key={item.name}
-                        href={item.href}
-                        initial={{
-                          opacity: 0,
-                          x: -15,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          x: 0,
-                        }}
-                        transition={{
-                          delay: index * 0.06,
-                        }}
+                        to={item.href}
                         onClick={() => setMenuOpen(false)}
                         className="block rounded-xl px-4 py-3 text-sm text-white/55 transition hover:bg-[#8F203B]/10 hover:text-white"
                       >
                         {item.name}
-                      </motion.a>
+                      </Link>
                     ))}
 
                     <div className="my-2 h-px bg-white/[0.07]" />
 
-                    <a
-                      href="/login"
-                      className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-white/60 hover:bg-[#8F203B]/10 hover:text-white"
-                    >
-                      <UserRound size={16} />
-                      Login
-                    </a>
+                    {user ? (
+                      <>
+                        <Link
+                          to="/profile"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/70 hover:bg-[#8F203B]/10 hover:text-white"
+                        >
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#A83252] to-[#4A0D1C]">
+                            <User size={16} />
+                          </div>
 
-                    <a
-                      href="/create-listing"
-                      className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8F2039] to-[#4A0D1C] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[#7C1730]/20"
-                    >
-                      List Property
-                      <ArrowUpRight size={15} />
-                    </a>
+                          <div>
+                            <p className="font-medium">
+                              {getUserName()}
+                            </p>
+
+                            <p className="text-[10px] text-white/30">
+                              My Profile
+                            </p>
+                          </div>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm text-red-300 hover:bg-red-500/10"
+                        >
+                          <LogOut size={16} />
+                          Logout
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          to="/login"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-white/60 hover:bg-[#8F203B]/10 hover:text-white"
+                        >
+                          <UserRound size={16} />
+                          Login
+                        </Link>
+
+                        <Link
+                          to="/signup"
+                          onClick={() => setMenuOpen(false)}
+                          className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8F2039] to-[#4A0D1C] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[#7C1730]/20"
+                        >
+                          Sign Up
+                          <ArrowUpRight size={15} />
+                        </Link>
+                      </>
+                    )}
+
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
+
           </motion.div>
         </nav>
       </motion.header>
