@@ -16,6 +16,7 @@ function Signup() {
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -24,7 +25,6 @@ function Signup() {
   });
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
   // ==========================================
   // INPUT CHANGE
@@ -48,7 +48,10 @@ function Signup() {
 
     setError("");
 
-    // Validation
+    // -------------------------------
+    // VALIDATION
+    // -------------------------------
+
     if (
       !formData.name.trim() ||
       !formData.email.trim() ||
@@ -71,7 +74,7 @@ function Signup() {
     setLoading(true);
 
     // ==========================================
-    // SAVE USER
+    // CREATE USER
     // ==========================================
 
     const user = {
@@ -79,13 +82,21 @@ function Signup() {
       email: formData.email.trim().toLowerCase(),
     };
 
-    // Navbar will read this
+    // ==========================================
+    // SAVE LOGGED-IN USER
+    // Navbar uses this
+    // ==========================================
+
     localStorage.setItem(
       "rentoraUser",
       JSON.stringify(user)
     );
 
-    // Save account information
+    // ==========================================
+    // SAVE ACCOUNT
+    // Login will use this
+    // ==========================================
+
     localStorage.setItem(
       "rentoraAccount",
       JSON.stringify({
@@ -95,13 +106,28 @@ function Signup() {
       })
     );
 
-    // Simple frontend auth token
+    // ==========================================
+    // AUTH TOKEN
+    // ==========================================
+
     localStorage.setItem(
       "rentoraToken",
       "rentora-authenticated"
     );
 
-    // Go home
+    // ==========================================
+    // IMPORTANT
+    // Tell Navbar that user logged in
+    // ==========================================
+
+    window.dispatchEvent(
+      new Event("rentora-auth-change")
+    );
+
+    // ==========================================
+    // GO HOME
+    // ==========================================
+
     setTimeout(() => {
       navigate("/");
     }, 500);
@@ -111,7 +137,7 @@ function Signup() {
     <main className="relative min-h-screen overflow-hidden bg-[#070506] px-5 py-28 text-white">
 
       {/* ==========================================
-          BACKGROUND
+          BACKGROUND GLOW
       ========================================== */}
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -145,7 +171,7 @@ function Signup() {
       </div>
 
       {/* ==========================================
-          MAIN CONTAINER
+          MAIN
       ========================================== */}
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2">
@@ -169,7 +195,7 @@ function Signup() {
           className="hidden lg:block"
         >
 
-          {/* Logo */}
+          {/* LOGO */}
 
           <div className="mb-6 flex items-center gap-3">
 
@@ -188,13 +214,13 @@ function Signup() {
 
           </div>
 
-          {/* Label */}
+          {/* LABEL */}
 
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#C34A68]">
             Premium Property Rental
           </p>
 
-          {/* Heading */}
+          {/* HEADING */}
 
           <h1 className="max-w-xl text-5xl font-semibold leading-[1.05] tracking-[-0.045em] xl:text-6xl">
 
@@ -208,7 +234,7 @@ function Signup() {
 
           </h1>
 
-          {/* Description */}
+          {/* DESCRIPTION */}
 
           <p className="mt-7 max-w-lg text-sm leading-7 text-white/40">
             Create your account and discover beautifully
@@ -216,7 +242,7 @@ function Signup() {
             spaces around the world.
           </p>
 
-          {/* Benefits */}
+          {/* BENEFITS */}
 
           <div className="mt-8 space-y-4">
 
@@ -322,9 +348,7 @@ function Signup() {
               className="space-y-5"
             >
 
-              {/* ====================================
-                  NAME
-              ==================================== */}
+              {/* NAME */}
 
               <div>
 
@@ -354,9 +378,7 @@ function Signup() {
 
               </div>
 
-              {/* ====================================
-                  EMAIL
-              ==================================== */}
+              {/* EMAIL */}
 
               <div>
 
@@ -386,9 +408,7 @@ function Signup() {
 
               </div>
 
-              {/* ====================================
-                  PASSWORD
-              ==================================== */}
+              {/* PASSWORD */}
 
               <div>
 
@@ -439,9 +459,7 @@ function Signup() {
 
               </div>
 
-              {/* ====================================
-                  SUBMIT BUTTON
-              ==================================== */}
+              {/* SUBMIT */}
 
               <motion.button
                 whileHover={
