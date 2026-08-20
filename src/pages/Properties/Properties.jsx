@@ -1,56 +1,100 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import {
-  ArrowUpRight,
-  BedDouble,
-  Bath,
-  Heart,
-  MapPin,
   Search,
   SlidersHorizontal,
+  MapPin,
   Star,
-  X,
-  ChevronDown,
+  BedDouble,
+  Bath,
+  Users,
+  ArrowUpRight,
+  Heart,
   Sparkles,
+  X,
+  Check,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import properties from "../../data/properties";
 
 /* =========================================================
-   FILTERS
+   ANIMATION VARIANTS
 ========================================================= */
 
-const categories = [
-  "All",
-  "Apartments",
-  "Villas",
-  "Houses",
-  "Beach",
-  "Luxury",
-];
+const containerVariants = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+};
 
-const priceRanges = [
-  { label: "Any price", min: 0, max: Infinity },
-  { label: "Under $150", min: 0, max: 150 },
-  { label: "$150 - $300", min: 150, max: 300 },
-  { label: "$300 - $500", min: 300, max: 500 },
-  { label: "$500+", min: 500, max: Infinity },
-];
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 35,
+    scale: 0.97,
+  },
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.65,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+};
 
 /* =========================================================
-   MAIN COMPONENT
+   PROPERTIES
 ========================================================= */
 
 function Properties() {
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [priceRange, setPriceRange] = useState(priceRanges[0]);
-  const [sortBy, setSortBy] = useState("recommended");
-
+  const [activeType, setActiveType] = useState("All");
+  const [showFilters, setShowFilters] = useState(false);
+  const [maxPrice, setMaxPrice] = useState(500);
   const [favorites, setFavorites] = useState([]);
 
-  const [showFilters, setShowFilters] = useState(false);
+  /* =======================================================
+     PROPERTY TYPES
+  ======================================================= */
+
+  const propertyTypes = [
+    "All",
+    ...new Set(properties.map((property) => property.type)),
+  ];
+
+  /* =======================================================
+     FILTER
+  ======================================================= */
+
+  const filteredProperties = useMemo(() => {
+    const searchText = search.toLowerCase().trim();
+
+    return properties.filter((property) => {
+      const matchesSearch =
+        property.title.toLowerCase().includes(searchText) ||
+        property.location.toLowerCase().includes(searchText) ||
+        property.type.toLowerCase().includes(searchText);
+
+      const matchesType =
+        activeType === "All" ||
+        property.type === activeType;
+
+      const matchesPrice =
+        property.price <= maxPrice;
+
+      return (
+        matchesSearch &&
+        matchesType &&
+        matchesPrice
+      );
+    });
+  }, [search, activeType, maxPrice]);
 
   /* =======================================================
      FAVORITE
@@ -65,129 +109,52 @@ function Properties() {
   };
 
   /* =======================================================
-     RESET FILTERS
+     CLEAR FILTER
   ======================================================= */
 
-  const resetFilters = () => {
+  const clearFilters = () => {
     setSearch("");
-    setActiveCategory("All");
-    setPriceRange(priceRanges[0]);
-    setSortBy("recommended");
+    setActiveType("All");
+    setMaxPrice(500);
   };
 
-  /* =======================================================
-     FILTER + SEARCH + SORT
-  ======================================================= */
-
-  const filteredProperties = useMemo(() => {
-    let result = [...properties];
-
-    /* SEARCH */
-
-    if (search.trim()) {
-      const query = search.toLowerCase().trim();
-
-      result = result.filter((property) => {
-        const searchableText = `
-          ${property.title || ""}
-          ${property.location || ""}
-          ${property.type || ""}
-          ${property.city || ""}
-          ${property.country || ""}
-        `.toLowerCase();
-
-        return searchableText.includes(query);
-      });
-    }
-
-    /* CATEGORY */
-
-    if (activeCategory !== "All") {
-      result = result.filter(
-        (property) =>
-          property.type?.toLowerCase() ===
-          activeCategory.toLowerCase()
-      );
-    }
-
-    /* PRICE */
-
-    result = result.filter((property) => {
-      const price = Number(property.price) || 0;
-
-      return (
-        price >= priceRange.min &&
-        price <= priceRange.max
-      );
-    });
-
-    /* SORT */
-
-    if (sortBy === "price-low") {
-      result.sort(
-        (a, b) =>
-          Number(a.price || 0) -
-          Number(b.price || 0)
-      );
-    }
-
-    if (sortBy === "price-high") {
-      result.sort(
-        (a, b) =>
-          Number(b.price || 0) -
-          Number(a.price || 0)
-      );
-    }
-
-    if (sortBy === "rating") {
-      result.sort(
-        (a, b) =>
-          Number(b.rating || 0) -
-          Number(a.rating || 0)
-      );
-    }
-
-    return result;
-  }, [
-    search,
-    activeCategory,
-    priceRange,
-    sortBy,
-  ]);
-
   return (
-    <main className="min-h-screen overflow-hidden bg-[#070506] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#070506] px-5 pb-28 pt-32 text-white sm:px-8">
 
       {/* =====================================================
           BACKGROUND
       ===================================================== */}
 
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
 
         <motion.div
           animate={{
-            opacity: [0.08, 0.16, 0.08],
-            scale: [1, 1.12, 1],
+            x: [0, 40, 0],
+            y: [0, -30, 0],
+            scale: [1, 1.1, 1],
+            opacity: [0.12, 0.2, 0.12],
           }}
           transition={{
-            duration: 9,
+            duration: 12,
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -left-[15%] top-[5%] h-[600px] w-[600px] rounded-full bg-[#7B1730]/30 blur-[160px]"
+          className="absolute -left-[180px] top-[80px] h-[600px] w-[600px] rounded-full bg-[#76152E]/25 blur-[160px]"
         />
 
         <motion.div
           animate={{
-            opacity: [0.05, 0.14, 0.05],
-            scale: [1, 1.15, 1],
+            x: [0, -40, 0],
+            y: [0, 40, 0],
+            scale: [1, 1.12, 1],
+            opacity: [0.08, 0.18, 0.08],
           }}
           transition={{
-            duration: 10,
+            duration: 14,
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -right-[15%] top-[30%] h-[600px] w-[600px] rounded-full bg-[#B52D4D]/20 blur-[160px]"
+          className="absolute -right-[180px] top-[35%] h-[600px] w-[600px] rounded-full bg-[#B52D4D]/20 blur-[170px]"
         />
 
         <div
@@ -195,21 +162,84 @@ function Properties() {
           style={{
             backgroundImage:
               "linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)",
-            backgroundSize: "80px 80px",
+            backgroundSize: "90px 90px",
           }}
         />
 
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#070506_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_15%,#070506_90%)]" />
       </div>
 
       {/* =====================================================
-          PAGE CONTAINER
+          MAIN
       ===================================================== */}
 
-      <div className="relative mx-auto max-w-[1450px] px-5 pb-28 pt-36 sm:px-8 lg:pt-40">
+      <div className="relative mx-auto max-w-[1450px]">
 
         {/* ===================================================
-            HEADER
+            HERO HEADER
+        =================================================== */}
+
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 35,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 0.8,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="mb-12"
+        >
+
+          {/* Badge */}
+
+          <motion.div
+            whileHover={{
+              y: -2,
+              scale: 1.02,
+            }}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#A72A47]/30 bg-[#7B1730]/10 px-4 py-2 backdrop-blur-xl"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D65370] opacity-50" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#D65370]" />
+            </span>
+
+            <Sparkles
+              size={13}
+              className="text-[#D65370]"
+            />
+
+            <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#D65370]">
+              Explore Rentora
+            </span>
+          </motion.div>
+
+          {/* Heading */}
+
+          <h1 className="max-w-5xl text-5xl font-semibold leading-[0.95] tracking-[-0.065em] sm:text-6xl lg:text-[78px]">
+            Find somewhere
+            <br />
+
+            <span className="bg-gradient-to-r from-white via-[#E9B5C1] to-[#B52D4D] bg-clip-text text-transparent">
+              worth staying.
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-2xl text-sm leading-7 text-white/40 sm:text-base">
+            Explore beautifully curated homes, private villas,
+            sophisticated apartments and unforgettable spaces
+            designed around the way you want to live.
+          </p>
+
+        </motion.div>
+
+        {/* ===================================================
+            SEARCH PANEL
         =================================================== */}
 
         <motion.div
@@ -222,516 +252,355 @@ function Properties() {
             y: 0,
           }}
           transition={{
-            duration: 0.8,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end"
-        >
-
-          <div>
-
-            {/* LABEL */}
-
-            <div className="mb-5 flex items-center gap-2">
-
-              <Sparkles
-                size={14}
-                className="text-[#D65370]"
-              />
-
-              <span className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#D65370]">
-                Premium Collection
-              </span>
-
-            </div>
-
-            {/* TITLE */}
-
-            <h1 className="max-w-4xl text-4xl font-semibold tracking-[-0.05em] sm:text-5xl lg:text-7xl">
-              Find your{" "}
-              <span className="bg-gradient-to-r from-white via-[#E8B1BE] to-[#A72A47] bg-clip-text text-transparent">
-                perfect stay.
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-white/40 sm:text-base">
-              Explore our curated collection of premium
-              apartments, villas, houses and unforgettable
-              destinations.
-            </p>
-
-          </div>
-
-          {/* PROPERTY COUNT */}
-
-          <div className="hidden rounded-2xl border border-white/[0.07] bg-white/[0.025] px-5 py-4 backdrop-blur-xl sm:block">
-
-            <p className="text-2xl font-semibold">
-              {filteredProperties.length}
-            </p>
-
-            <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-white/30">
-              Properties found
-            </p>
-
-          </div>
-
-        </motion.div>
-
-        {/* ===================================================
-            SEARCH BAR
-        =================================================== */}
-
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: 25,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
             delay: 0.15,
             duration: 0.7,
           }}
-          className="relative mt-12"
+          className="relative mb-8"
         >
 
-          <div className="absolute -inset-4 rounded-[35px] bg-[#8F2039]/10 blur-[45px]" />
+          {/* Glow */}
 
-          <div className="relative flex flex-col gap-2 rounded-[28px] border border-white/[0.1] bg-[#0D090B]/90 p-2 shadow-[0_30px_100px_rgba(0,0,0,.6)] backdrop-blur-3xl md:flex-row">
+          <div className="pointer-events-none absolute -inset-5 rounded-[40px] bg-[#8F2039]/10 blur-[60px]" />
 
-            {/* SEARCH INPUT */}
+          <div className="relative rounded-[30px] border border-white/[0.09] bg-[#0B080A]/85 p-2 shadow-[0_35px_100px_rgba(0,0,0,.55)] backdrop-blur-3xl">
 
-            <div className="relative flex flex-1 items-center">
+            <div className="flex flex-col gap-2 lg:flex-row">
 
-              <Search
-                size={18}
-                className="absolute left-5 text-white/30"
-              />
+              {/* SEARCH */}
 
-              <input
-                type="text"
-                value={search}
-                onChange={(e) =>
-                  setSearch(e.target.value)
-                }
-                placeholder="Search by location, property name or type..."
-                className="h-14 w-full rounded-[20px] border border-transparent bg-white/[0.025] pl-13 pr-12 text-sm text-white outline-none placeholder:text-white/25 transition focus:border-[#A72A47]/30 focus:bg-[#8F2039]/5"
-              />
+              <div className="group flex flex-1 items-center gap-3 rounded-[22px] border border-white/[0.06] bg-white/[0.025] px-5 transition-all duration-500 focus-within:border-[#A72A47]/40 focus-within:bg-[#8F2039]/[0.06]">
 
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="absolute right-4 flex h-8 w-8 items-center justify-center rounded-full text-white/30 transition hover:bg-white/10 hover:text-white"
+                <motion.div
+                  whileHover={{
+                    rotate: -8,
+                    scale: 1.1,
+                  }}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.06] bg-white/[0.035]"
                 >
-                  <X size={15} />
-                </button>
-              )}
+                  <Search
+                    size={17}
+                    className="text-white/35"
+                  />
+                </motion.div>
+
+                <div className="w-full">
+
+                  <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-white/25">
+                    Search
+                  </p>
+
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) =>
+                      setSearch(e.target.value)
+                    }
+                    placeholder="Property, city or location..."
+                    className="w-full bg-transparent py-1 text-sm text-white outline-none placeholder:text-white/25"
+                  />
+
+                </div>
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="text-white/30 transition hover:text-white"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+
+              </div>
+
+              {/* FILTER */}
+
+              <motion.button
+                type="button"
+                whileHover={{
+                  y: -2,
+                }}
+                whileTap={{
+                  scale: 0.97,
+                }}
+                onClick={() =>
+                  setShowFilters((prev) => !prev)
+                }
+                className={`flex items-center justify-center gap-2 rounded-[22px] border px-7 py-4 text-sm transition-all duration-300 ${
+                  showFilters
+                    ? "border-[#A72A47]/40 bg-[#8F2039]/15 text-white"
+                    : "border-white/[0.07] bg-white/[0.025] text-white/50 hover:border-[#A72A47]/30 hover:text-white"
+                }`}
+              >
+
+                <SlidersHorizontal size={16} />
+
+                Filters
+
+                {showFilters && (
+                  <span className="ml-1 h-1.5 w-1.5 rounded-full bg-[#D65370]" />
+                )}
+
+              </motion.button>
 
             </div>
 
-            {/* FILTER BUTTON */}
+            {/* FILTER PANEL */}
 
-            <motion.button
-              type="button"
-              whileTap={{
-                scale: 0.96,
-              }}
-              onClick={() =>
-                setShowFilters(!showFilters)
-              }
-              className={`flex h-14 items-center justify-center gap-2 rounded-[20px] border px-6 text-sm transition ${
-                showFilters
-                  ? "border-[#A72A47]/40 bg-[#8F2039]/15 text-white"
-                  : "border-white/[0.07] bg-white/[0.025] text-white/55 hover:border-[#A72A47]/30 hover:text-white"
-              }`}
-            >
-              <SlidersHorizontal size={16} />
+            <AnimatePresence>
+              {showFilters && (
+                <motion.div
+                  initial={{
+                    opacity: 0,
+                    height: 0,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    height: "auto",
+                  }}
+                  exit={{
+                    opacity: 0,
+                    height: 0,
+                  }}
+                  transition={{
+                    duration: 0.35,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="overflow-hidden"
+                >
 
-              Filters
+                  <div className="mt-2 rounded-[24px] border border-white/[0.06] bg-black/20 p-5">
 
-              <span className="rounded-full bg-[#A72A47]/20 px-2 py-0.5 text-[9px] text-[#D65370]">
-                {activeCategory !== "All" ||
-                priceRange !== priceRanges[0]
-                  ? "ON"
-                  : " "}
-              </span>
-            </motion.button>
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+                      <div>
+
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/30">
+                          Maximum nightly price
+                        </p>
+
+                        <div className="mt-3 flex items-center gap-3">
+
+                          <input
+                            type="range"
+                            min="100"
+                            max="500"
+                            step="10"
+                            value={maxPrice}
+                            onChange={(e) =>
+                              setMaxPrice(
+                                Number(e.target.value)
+                              )
+                            }
+                            className="w-56 accent-[#A72A47]"
+                          />
+
+                          <span className="rounded-full border border-white/10 bg-white/[0.035] px-3 py-1.5 text-xs text-white/70">
+                            ${maxPrice}
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="self-start rounded-full border border-white/[0.08] px-4 py-2 text-xs text-white/40 transition hover:border-[#A72A47]/30 hover:text-white"
+                      >
+                        Reset Filters
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </motion.div>
+              )}
+            </AnimatePresence>
 
           </div>
 
         </motion.div>
 
         {/* ===================================================
-            FILTER PANEL
+            CATEGORY FILTER
         =================================================== */}
 
-        <AnimatePresence>
+        <div className="mb-10">
 
-          {showFilters && (
-            <motion.div
-              initial={{
-                opacity: 0,
-                height: 0,
-                y: -10,
-              }}
-              animate={{
-                opacity: 1,
-                height: "auto",
-                y: 0,
-              }}
-              exit={{
-                opacity: 0,
-                height: 0,
-                y: -10,
-              }}
-              transition={{
-                duration: 0.35,
-              }}
-              className="overflow-hidden"
-            >
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
 
-              <div className="mt-4 rounded-[28px] border border-white/[0.08] bg-[#0D090B]/90 p-5 shadow-2xl backdrop-blur-2xl sm:p-7">
+            {propertyTypes.map((type) => {
 
-                <div className="grid gap-8 lg:grid-cols-2">
+              const active =
+                activeType === type;
 
-                  {/* CATEGORY */}
+              return (
+                <motion.button
+                  key={type}
+                  type="button"
+                  whileHover={{
+                    y: -2,
+                  }}
+                  whileTap={{
+                    scale: 0.96,
+                  }}
+                  onClick={() =>
+                    setActiveType(type)
+                  }
+                  className={`relative whitespace-nowrap overflow-hidden rounded-full border px-5 py-2.5 text-xs font-medium transition-all duration-300 ${
+                    active
+                      ? "border-[#A72A47]/50 bg-[#8F2039]/25 text-white shadow-[0_0_30px_rgba(143,32,57,.15)]"
+                      : "border-white/[0.07] bg-white/[0.025] text-white/40 hover:border-[#A72A47]/30 hover:bg-[#8F2039]/10 hover:text-white"
+                  }`}
+                >
 
-                  <div>
+                  {active && (
+                    <motion.span
+                      layoutId="activeCategory"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#8F2039]/20 to-transparent"
+                    />
+                  )}
 
-                    <div className="mb-4 flex items-center justify-between">
+                  <span className="relative z-10 flex items-center gap-2">
 
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-white/35">
-                        Property Type
-                      </p>
+                    {active && (
+                      <Check
+                        size={12}
+                        className="text-[#D65370]"
+                      />
+                    )}
 
-                    </div>
+                    {type}
 
-                    <div className="flex flex-wrap gap-2">
+                  </span>
 
-                      {categories.map((category) => {
-                        const active =
-                          activeCategory === category;
-
-                        return (
-                          <button
-                            key={category}
-                            type="button"
-                            onClick={() =>
-                              setActiveCategory(category)
-                            }
-                            className={`rounded-full border px-4 py-2.5 text-xs transition ${
-                              active
-                                ? "border-[#A72A47]/50 bg-[#8F2039]/20 text-white shadow-[0_8px_25px_rgba(143,32,57,.15)]"
-                                : "border-white/[0.07] bg-white/[0.025] text-white/40 hover:border-[#A72A47]/30 hover:text-white"
-                            }`}
-                          >
-                            {category}
-                          </button>
-                        );
-                      })}
-
-                    </div>
-
-                  </div>
-
-                  {/* PRICE */}
-
-                  <div>
-
-                    <p className="mb-4 text-[9px] font-semibold uppercase tracking-[0.25em] text-white/35">
-                      Price per night
-                    </p>
-
-                    <div className="flex flex-wrap gap-2">
-
-                      {priceRanges.map((range) => {
-                        const active =
-                          priceRange.label ===
-                          range.label;
-
-                        return (
-                          <button
-                            key={range.label}
-                            type="button"
-                            onClick={() =>
-                              setPriceRange(range)
-                            }
-                            className={`rounded-full border px-4 py-2.5 text-xs transition ${
-                              active
-                                ? "border-[#A72A47]/50 bg-[#8F2039]/20 text-white"
-                                : "border-white/[0.07] bg-white/[0.025] text-white/40 hover:border-[#A72A47]/30 hover:text-white"
-                            }`}
-                          >
-                            {range.label}
-                          </button>
-                        );
-                      })}
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-                {/* RESET */}
-
-                <div className="mt-7 flex justify-end border-t border-white/[0.06] pt-5">
-
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="text-xs text-white/35 transition hover:text-[#D65370]"
-                  >
-                    Reset all filters
-                  </button>
-
-                </div>
-
-              </div>
-
-            </motion.div>
-          )}
-
-        </AnimatePresence>
-
-        {/* ===================================================
-            CATEGORY BAR + SORT
-        =================================================== */}
-
-        <div className="mt-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-
-          {/* CATEGORIES */}
-
-          <div className="overflow-x-auto pb-2">
-
-            <div className="flex min-w-max items-center gap-2">
-
-              {categories.map((category) => {
-                const active =
-                  activeCategory === category;
-
-                return (
-                  <motion.button
-                    key={category}
-                    type="button"
-                    whileTap={{
-                      scale: 0.95,
-                    }}
-                    onClick={() =>
-                      setActiveCategory(category)
-                    }
-                    className={`rounded-full border px-5 py-2.5 text-xs font-medium transition ${
-                      active
-                        ? "border-[#A72A47]/40 bg-gradient-to-r from-[#8F203D] to-[#5B1225] text-white shadow-[0_8px_25px_rgba(143,32,61,.2)]"
-                        : "border-white/[0.07] bg-white/[0.02] text-white/35 hover:border-white/15 hover:text-white/70"
-                    }`}
-                  >
-                    {category}
-                  </motion.button>
-                );
-              })}
-
-            </div>
-
-          </div>
-
-          {/* SORT */}
-
-          <div className="relative flex shrink-0 items-center gap-3">
-
-            <span className="text-[9px] uppercase tracking-[0.2em] text-white/25">
-              Sort
-            </span>
-
-            <div className="relative">
-
-              <select
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(e.target.value)
-                }
-                className="appearance-none rounded-full border border-white/[0.08] bg-[#0D090B] py-2.5 pl-4 pr-10 text-xs text-white/60 outline-none transition hover:border-[#A72A47]/30 focus:border-[#A72A47]/40"
-              >
-                <option value="recommended">
-                  Recommended
-                </option>
-
-                <option value="price-low">
-                  Price: Low to High
-                </option>
-
-                <option value="price-high">
-                  Price: High to Low
-                </option>
-
-                <option value="rating">
-                  Highest Rated
-                </option>
-              </select>
-
-              <ChevronDown
-                size={13}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/30"
-              />
-
-            </div>
+                </motion.button>
+              );
+            })}
 
           </div>
 
         </div>
 
         {/* ===================================================
-            RESULT INFO
+            RESULTS HEADER
         =================================================== */}
 
-        <div className="mt-10 flex items-center justify-between">
+        <motion.div
+          layout
+          className="mb-6 flex items-end justify-between"
+        >
 
           <div>
 
-            <p className="text-sm font-medium text-white/75">
+            <p className="text-sm font-medium text-white/70">
               {filteredProperties.length}{" "}
               {filteredProperties.length === 1
                 ? "property"
                 : "properties"}
             </p>
 
-            {(search ||
-              activeCategory !== "All" ||
-              priceRange !== priceRanges[0]) && (
-              <p className="mt-1 text-[10px] text-white/25">
-                Results matching your filters
-              </p>
-            )}
+            <p className="mt-1 text-[10px] uppercase tracking-[0.18em] text-white/20">
+              Curated for your next stay
+            </p>
 
           </div>
 
-          <div className="hidden text-[9px] uppercase tracking-[0.2em] text-white/20 sm:block">
-            Curated for you
-          </div>
+          {(search ||
+            activeType !== "All" ||
+            maxPrice !== 500) && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs text-[#D65370] transition hover:text-white"
+            >
+              Clear all
+            </button>
+          )}
 
-        </div>
+        </motion.div>
 
         {/* ===================================================
             PROPERTY GRID
         =================================================== */}
 
-        <motion.div
-          layout
-          className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3"
-        >
+        <AnimatePresence mode="popLayout">
 
-          <AnimatePresence mode="popLayout">
+          {filteredProperties.length > 0 ? (
 
-            {filteredProperties.map(
-              (property, index) => (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  index={index}
-                  favorite={favorites.includes(
-                    property.id
-                  )}
-                  onFavorite={() =>
-                    toggleFavorite(property.id)
-                  }
-                />
-              )
-            )}
-
-          </AnimatePresence>
-
-        </motion.div>
-
-        {/* ===================================================
-            EMPTY STATE
-        =================================================== */}
-
-        {filteredProperties.length === 0 && (
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            className="mt-8 rounded-[30px] border border-white/[0.07] bg-white/[0.02] px-6 py-20 text-center"
-          >
-
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.035]">
-              <Search
-                size={24}
-                className="text-white/25"
-              />
-            </div>
-
-            <h2 className="mt-6 text-xl font-medium">
-              No properties found
-            </h2>
-
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-white/30">
-              Try changing your search, property type
-              or price range to discover more stays.
-            </p>
-
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-6 rounded-full bg-gradient-to-r from-[#8F2039] to-[#571224] px-6 py-3 text-xs font-semibold text-white transition hover:-translate-y-0.5"
+            <motion.div
+              layout
+              variants={containerVariants}
+              initial="hidden"
+              animate="show"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
-              Clear filters
-            </button>
 
-          </motion.div>
-        )}
+              {filteredProperties.map(
+                (property, index) => (
+                  <PropertyCard
+                    key={property.id}
+                    property={property}
+                    index={index}
+                    favorite={favorites.includes(
+                      property.id
+                    )}
+                    onFavorite={() =>
+                      toggleFavorite(
+                        property.id
+                      )
+                    }
+                  />
+                )
+              )}
 
-        {/* ===================================================
-            BOTTOM CTA
-        =================================================== */}
+            </motion.div>
 
-        {filteredProperties.length > 0 && (
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 25,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-            }}
-            className="mt-20 flex flex-col items-center justify-center text-center"
-          >
+          ) : (
 
-            <div className="mb-4 flex items-center gap-2">
+            <motion.div
+              initial={{
+                opacity: 0,
+                scale: 0.96,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+              }}
+              className="rounded-[32px] border border-white/[0.08] bg-white/[0.025] py-28 text-center backdrop-blur-xl"
+            >
 
-              <Sparkles
-                size={13}
-                className="text-[#B84A67]"
-              />
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[25px] border border-white/[0.08] bg-white/[0.035]">
+                <Search
+                  size={26}
+                  className="text-white/25"
+                />
+              </div>
 
-              <span className="text-[9px] uppercase tracking-[0.25em] text-white/25">
-                Your next stay awaits
-              </span>
+              <h3 className="mt-6 text-xl font-medium text-white/75">
+                No properties found
+              </h3>
 
-            </div>
+              <p className="mx-auto mt-2 max-w-md text-sm text-white/30">
+                Try another location, property type
+                or price range.
+              </p>
 
-            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
-              Find somewhere{" "}
-              <span className="text-[#C44B68]">
-                unforgettable.
-              </span>
-            </h2>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-7 rounded-full bg-gradient-to-r from-[#A52B48] to-[#571224] px-6 py-3 text-xs font-semibold shadow-[0_10px_40px_rgba(143,32,57,.25)]"
+              >
+                Explore All Properties
+              </button>
 
-          </motion.div>
-        )}
+            </motion.div>
+
+          )}
+
+        </AnimatePresence>
 
       </div>
     </main>
@@ -750,220 +619,220 @@ function PropertyCard({
 }) {
   return (
     <motion.article
+      variants={itemVariants}
       layout
-      initial={{
-        opacity: 0,
-        y: 35,
-      }}
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      exit={{
-        opacity: 0,
-        scale: 0.94,
-      }}
-      transition={{
-        duration: 0.55,
-        delay: Math.min(index * 0.06, 0.3),
-        ease: [0.16, 1, 0.3, 1],
-      }}
       whileHover={{
-        y: -8,
+        y: -10,
       }}
-      className="group relative"
+      className="group relative overflow-hidden rounded-[30px] border border-white/[0.08] bg-[#0D090B] shadow-[0_25px_80px_rgba(0,0,0,.45)] transition-all duration-500 hover:border-[#A72A47]/35 hover:shadow-[0_35px_100px_rgba(100,20,40,.22)]"
     >
 
       {/* CARD GLOW */}
 
-      <div className="pointer-events-none absolute -inset-3 rounded-[32px] bg-[#8F2039]/0 blur-2xl transition duration-700 group-hover:bg-[#8F2039]/10" />
+      <div className="pointer-events-none absolute -inset-20 -z-10 bg-[#8F2039]/0 blur-[80px] transition-all duration-700 group-hover:bg-[#8F2039]/10" />
 
-      {/* CARD */}
+      {/* =====================================================
+          IMAGE
+      ===================================================== */}
 
-      <div className="relative overflow-hidden rounded-[27px] border border-white/[0.08] bg-[#0D090B]/85 shadow-[0_20px_70px_rgba(0,0,0,.45)] backdrop-blur-xl transition duration-500 group-hover:border-[#A72A47]/30">
+      <div className="relative h-[300px] overflow-hidden">
 
-        {/* IMAGE */}
+        <motion.img
+          src={property.image}
+          alt={property.title}
+          loading={index < 3 ? "eager" : "lazy"}
+          className="h-full w-full object-cover"
+          whileHover={{
+            scale: 1.09,
+          }}
+          transition={{
+            duration: 1.1,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+        />
 
-        <div className="relative h-[285px] overflow-hidden">
+        {/* Overlay */}
 
-          <img
-            src={property.image}
-            alt={property.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition duration-[1000ms] group-hover:scale-[1.08]"
-          />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent opacity-90" />
 
-          {/* OVERLAY */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#7B1730]/20 via-transparent to-transparent opacity-0 transition duration-700 group-hover:opacity-100" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/10" />
+        {/* ===================================================
+            TOP BADGE
+        =================================================== */}
 
-          <div className="absolute inset-0 bg-gradient-to-br from-[#73152E]/20 via-transparent to-transparent opacity-0 transition duration-700 group-hover:opacity-100" />
+        <div className="absolute left-4 top-4">
 
-          {/* TYPE */}
-
-          <div className="absolute left-4 top-4">
-
-            <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/75 backdrop-blur-xl">
-              {property.type}
-            </span>
-
-          </div>
-
-          {/* FAVORITE */}
-
-          <motion.button
-            type="button"
-            onClick={onFavorite}
-            whileHover={{
-              scale: 1.1,
-            }}
-            whileTap={{
-              scale: 0.85,
-            }}
-            className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-xl transition ${
-              favorite
-                ? "border-[#C54A68]/40 bg-[#75152E]/60 text-[#E06A83]"
-                : "border-white/15 bg-black/40 text-white/80 hover:border-white/30"
-            }`}
-          >
-            <motion.div
-              animate={
-                favorite
-                  ? {
-                      scale: [1, 1.35, 1],
-                    }
-                  : {}
-              }
-              transition={{
-                duration: 0.3,
-              }}
-            >
-              <Heart
-                size={16}
-                fill={
-                  favorite
-                    ? "currentColor"
-                    : "none"
-                }
-              />
-            </motion.div>
-          </motion.button>
-
-          {/* RATING */}
-
-          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 backdrop-blur-xl">
-
-            <Star
-              size={11}
-              fill="currentColor"
-              className="text-[#E2A4B1]"
-            />
-
-            <span className="text-[10px] font-medium">
-              {property.rating}
-            </span>
-
-            <span className="text-[9px] text-white/30">
-              ({property.reviews})
-            </span>
-
-          </div>
+          <span className="rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/75 backdrop-blur-xl">
+            {property.type}
+          </span>
 
         </div>
 
-        {/* CONTENT */}
+        {/* ===================================================
+            FAVORITE
+        =================================================== */}
 
-        <div className="p-5">
+        <motion.button
+          type="button"
+          whileHover={{
+            scale: 1.12,
+          }}
+          whileTap={{
+            scale: 0.88,
+          }}
+          onClick={onFavorite}
+          className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-xl transition-all duration-300 ${
+            favorite
+              ? "border-[#D65370]/40 bg-[#78172F]/60 text-[#E16A85]"
+              : "border-white/10 bg-black/40 text-white/70 hover:border-white/20 hover:bg-black/60"
+          }`}
+        >
+          <Heart
+            size={16}
+            fill={
+              favorite
+                ? "currentColor"
+                : "none"
+            }
+          />
+        </motion.button>
 
-          {/* LOCATION */}
+        {/* ===================================================
+            RATING
+        =================================================== */}
 
-          <div className="flex items-center gap-1.5 text-white/35">
+        <div className="absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 backdrop-blur-xl">
+
+          <Star
+            size={12}
+            fill="currentColor"
+            className="text-[#E2A4B1]"
+          />
+
+          <span className="text-[11px] font-medium">
+            {property.rating}
+          </span>
+
+          <span className="text-[9px] text-white/30">
+            ({property.reviews})
+          </span>
+
+        </div>
+
+        {/* LOCATION */}
+
+        <div className="absolute bottom-4 left-4 max-w-[65%]">
+
+          <div className="flex items-center gap-1.5 text-white/60">
 
             <MapPin size={12} />
 
-            <span className="truncate text-[10px]">
+            <span className="truncate text-[11px]">
               {property.location}
             </span>
 
           </div>
 
-          {/* TITLE */}
+        </div>
 
-          <h3 className="mt-2 truncate text-lg font-medium tracking-[-0.02em] text-white/90 transition group-hover:text-white">
-            {property.title}
-          </h3>
+      </div>
 
-          {/* FEATURES */}
+      {/* =====================================================
+          CARD CONTENT
+      ===================================================== */}
 
-          <div className="mt-4 flex items-center gap-4 text-white/35">
+      <div className="p-5">
 
-            <div className="flex items-center gap-1.5">
+        <div className="flex items-start justify-between gap-4">
 
-              <BedDouble size={14} />
+          <div className="min-w-0">
 
-              <span className="text-[10px]">
-                {property.beds} Beds
-              </span>
+            <h2 className="truncate text-[17px] font-medium tracking-tight text-white">
+              {property.title}
+            </h2>
 
-            </div>
-
-            <div className="h-3 w-px bg-white/10" />
-
-            <div className="flex items-center gap-1.5">
-
-              <Bath size={14} />
-
-              <span className="text-[10px]">
-                {property.baths} Baths
-              </span>
-
-            </div>
+            <p className="mt-1 line-clamp-1 text-xs text-white/30">
+              {property.description}
+            </p>
 
           </div>
 
-          {/* DIVIDER */}
+          <div className="shrink-0 text-right">
 
-          <div className="my-5 h-px bg-gradient-to-r from-white/[0.08] via-white/[0.04] to-transparent" />
+            <p className="text-lg font-semibold">
+              ${property.price}
+            </p>
 
-          {/* BOTTOM */}
-
-          <div className="flex items-center justify-between gap-4">
-
-            {/* PRICE */}
-
-            <div>
-
-              <div className="flex items-end gap-1">
-
-                <span className="text-xl font-semibold tracking-tight">
-                  ${property.price}
-                </span>
-
-                <span className="mb-0.5 text-[10px] text-white/30">
-                  / night
-                </span>
-
-              </div>
-
-            </div>
-
-            {/* VIEW */}
-
-            <Link
-              to={`/property/${property.id}`}
-              className="group/button flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-4 py-2.5 text-[10px] font-medium text-white/55 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#A72A47]/40 hover:bg-[#7B1730]/15 hover:text-white"
-            >
-              View
-
-              <ArrowUpRight
-                size={13}
-                className="transition duration-300 group-hover/button:-translate-y-0.5 group-hover/button:translate-x-0.5"
-              />
-            </Link>
+            <p className="text-[9px] uppercase tracking-[0.15em] text-white/25">
+              / night
+            </p>
 
           </div>
 
         </div>
+
+        {/* ===================================================
+            DETAILS
+        =================================================== */}
+
+        <div className="mt-5 flex items-center justify-between border-y border-white/[0.06] py-4">
+
+          <InfoItem
+            icon={<BedDouble size={14} />}
+            value={`${property.beds} Beds`}
+          />
+
+          <InfoItem
+            icon={<Bath size={14} />}
+            value={`${property.baths} Baths`}
+          />
+
+          <InfoItem
+            icon={<Users size={14} />}
+            value={`${property.guests} Guests`}
+          />
+
+        </div>
+
+        {/* ===================================================
+            VIEW BUTTON
+        =================================================== */}
+
+        <Link
+          to={`/property/${property.id}`}
+          className="group/button relative mt-5 flex items-center justify-between overflow-hidden rounded-[17px] border border-white/[0.07] bg-white/[0.035] px-4 py-3.5 text-xs font-medium text-white/60 transition-all duration-500 hover:border-[#A72A47]/40 hover:bg-[#8F2039]/15 hover:text-white"
+        >
+
+          <span className="relative z-10">
+            View Property
+          </span>
+
+          <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.05] transition-all duration-500 group-hover/button:bg-[#A72A47]/30">
+
+            <ArrowUpRight
+              size={14}
+              className="transition-transform duration-500 group-hover/button:-translate-y-0.5 group-hover/button:translate-x-0.5"
+            />
+
+          </span>
+
+          {/* Shine */}
+
+          <motion.span
+            initial={{
+              x: "-120%",
+            }}
+            whileHover={{
+              x: "120%",
+            }}
+            transition={{
+              duration: 0.7,
+            }}
+            className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent"
+          />
+
+        </Link>
 
       </div>
 
@@ -972,7 +841,23 @@ function PropertyCard({
 }
 
 /* =========================================================
-   EXPORT
+   INFO ITEM
 ========================================================= */
+
+function InfoItem({ icon, value }) {
+  return (
+    <div className="flex items-center gap-1.5 text-white/35">
+
+      <span className="transition-colors duration-300 group-hover:text-[#D65370]">
+        {icon}
+      </span>
+
+      <span className="text-[10px]">
+        {value}
+      </span>
+
+    </div>
+  );
+}
 
 export default Properties;
