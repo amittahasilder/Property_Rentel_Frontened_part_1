@@ -117,10 +117,17 @@
 
 import { Routes, Route } from "react-router-dom";
 
+// =========================
+// COMPONENTS
+// =========================
 import Navbar from "./components/Navbar/Navbar";
 
+// =========================
+// PAGES
+// =========================
 import Home from "./pages/Home/Home";
 import Properties from "./pages/Properties/Properties";
+import About from "./pages/About/About";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import Profile from "./pages/Profile/Profile";
@@ -130,7 +137,7 @@ import PropertyDetails from "./pages/PropertyDetails/PropertyDetails";
 function App() {
   return (
     <div className="min-h-screen bg-[#070506] text-white">
-      
+
       {/* =========================
           NAVBAR
       ========================= */}
@@ -141,67 +148,98 @@ function App() {
       ========================= */}
       <Routes>
 
-        {/* HOME */}
+        {/* =========================
+            HOME
+        ========================= */}
         <Route
           path="/"
           element={<Home />}
         />
 
-        {/* ALL PROPERTIES */}
+        {/* =========================
+            ALL PROPERTIES
+        ========================= */}
         <Route
           path="/properties"
           element={<Properties />}
         />
 
-        {/* PROPERTY DETAILS */}
+        {/* =========================
+            ABOUT
+        ========================= */}
+        <Route
+          path="/about"
+          element={<About />}
+        />
+
+        {/* =========================
+            PROPERTY DETAILS
+        ========================= */}
         <Route
           path="/property/:id"
           element={<PropertyDetails />}
         />
 
-        {/* LOGIN */}
+        {/* =========================
+            LOGIN
+        ========================= */}
         <Route
           path="/login"
           element={<Login />}
         />
 
-        {/* SIGNUP */}
+        {/* =========================
+            SIGNUP
+        ========================= */}
         <Route
           path="/signup"
           element={<Signup />}
         />
 
-        {/* PROFILE */}
+        {/* =========================
+            PROFILE
+        ========================= */}
         <Route
           path="/profile"
           element={<Profile />}
         />
 
-        {/* SAVED PROPERTIES */}
+        {/* =========================
+            SAVED PROPERTIES
+        ========================= */}
         <Route
           path="/saved"
           element={<Saved />}
         />
 
-        {/* 404 */}
+        {/* =========================
+            404
+        ========================= */}
         <Route
           path="*"
           element={
-            <div className="flex min-h-screen items-center justify-center">
+            <div className="flex min-h-screen items-center justify-center bg-[#070506]">
               <div className="text-center">
-                <h1 className="text-6xl font-bold text-white">
+
+                <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#D65370]">
+                  Error
+                </p>
+
+                <h1 className="text-7xl font-bold text-white">
                   404
                 </h1>
 
-                <p className="mt-4 text-white/50">
+                <p className="mt-4 text-white/40">
                   Page not found
                 </p>
+
               </div>
             </div>
           }
         />
 
       </Routes>
+
     </div>
   );
 }
